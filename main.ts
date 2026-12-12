@@ -1,7 +1,10 @@
 // Lantern Deep hand-in program (Node 22, standard library only).
 // The game itself lives in game/ as plain static files a desktop browser
-// loads offline: seeded mazes, lantern fog, a minimap that fills as you
-// explore, a brass key, oil that burns as you walk, and a glowing exit.
+// loads offline. Version 2 is a full rebuild: five themed depths of
+// hand-lit stone, a hooded keeper with a swinging lantern, horned
+// wraiths that patrol and hunt, rune portals, pushable crates with a
+// pressure-plate iron gate, gem combos, par clocks and star ratings —
+// still anchored by the brass key, the burning oil and the glowing exit.
 // This program copies game/ and screenshots/ beside it into /output and
 // writes /output/dossier.json with the vendored make.fun library, which
 // is the summary the judge reads. It writes the same bytes on both runs.
