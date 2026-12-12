@@ -1,10 +1,11 @@
 // Lantern Deep hand-in program (Node 22, standard library only).
 // The game itself lives in game/ as plain static files a desktop browser
-// loads offline. Version 2 is a full rebuild: five themed depths of
-// hand-lit stone, a hooded keeper with a swinging lantern, horned
-// wraiths that patrol and hunt, rune portals, pushable crates with a
-// pressure-plate iron gate, gem combos, par clocks and star ratings —
-// still anchored by the brass key, the burning oil and the glowing exit.
+// loads offline. Version 3 is a true first-person 3D rebuild on vendored
+// Three.js: five themed depths of brick corridors lit by a swinging
+// hand lantern and guttering wall torches, horned wraiths that patrol
+// and hunt in 3D, floating gems and oil flasks, a parchment minimap
+// that charts as you go, par clocks and star ratings — still anchored
+// by the brass key, the burning oil and the glowing EXIT portal.
 // This program copies game/ and screenshots/ beside it into /output and
 // writes /output/dossier.json with the vendored make.fun library, which
 // is the summary the judge reads. It writes the same bytes on both runs.

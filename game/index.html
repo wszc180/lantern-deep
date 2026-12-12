@@ -3,16 +3,78 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lantern Deep — a maze that remembers your light</title>
+<title>Lantern Deep 3D — a maze that remembers your light</title>
 <style>
-  html, body { margin: 0; height: 100%; overflow: hidden; background: #0a0e1a; }
-  #game { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: crosshair; }
-  #status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  html, body { margin:0; height:100%; overflow:hidden; background:#05060a; font-family: Georgia, 'Times New Roman', serif; color:#f3e5c3; }
+  #game { position:fixed; inset:0; width:100%; height:100%; display:block; }
+  #hud { position:fixed; top:0; left:0; right:0; display:flex; justify-content:space-between; align-items:flex-start; padding:14px 18px; pointer-events:none; text-shadow:0 2px 8px #000; z-index:5; }
+  #title { font-size:26px; letter-spacing:3px; color:#ffd98a; font-weight:bold; }
+  #subtitle { font-size:13px; letter-spacing:2px; color:#cbb27a; margin-top:2px; }
+  #stats { display:flex; gap:22px; font-size:15px; text-align:center; }
+  #stats b { display:block; font-size:20px; color:#fff2d0; }
+  #stats span { font-size:10px; letter-spacing:2px; color:#bfae8d; }
+  #oilwrap { width:150px; }
+  #oilbar { height:10px; border:1px solid #a8843c; border-radius:6px; background:rgba(0,0,0,.55); overflow:hidden; margin-top:4px; }
+  #oilfill { height:100%; width:100%; background:linear-gradient(90deg,#ff7b2d,#ffc94d); }
+  #side { position:fixed; right:16px; top:92px; width:216px; background:rgba(16,12,8,.72); border:1px solid rgba(216,178,106,.55); border-radius:12px; padding:10px 12px; z-index:5; pointer-events:none; box-shadow:0 8px 30px rgba(0,0,0,.6); }
+  #side h3 { margin:0 0 6px; font-size:12px; letter-spacing:2px; color:#ffd98a; display:flex; justify-content:space-between; }
+  #minimap { width:100%; height:150px; display:block; background:rgba(0,0,0,.45); border-radius:8px; }
+  #objective { margin-top:8px; font-size:14px; line-height:1.45; color:#ffe9b8; }
+  #legend { margin-top:6px; font-size:12px; line-height:1.55; color:#d8c69c; }
+  #controls { position:fixed; left:16px; bottom:14px; z-index:5; pointer-events:none; font-size:13px; line-height:1.6; color:#e8d7ae; background:rgba(10,8,6,.55); border:1px solid rgba(216,178,106,.35); border-radius:10px; padding:8px 12px; text-shadow:0 1px 4px #000; }
+  #msg { position:fixed; left:50%; bottom:92px; transform:translateX(-50%); z-index:6; pointer-events:none; font-size:19px; letter-spacing:1px; color:#ffe9b8; background:rgba(20,12,4,.72); border:1px solid rgba(255,201,77,.6); padding:8px 18px; border-radius:999px; opacity:0; transition:opacity .3s; white-space:nowrap; }
+  #cross { position:fixed; left:50%; top:50%; width:6px; height:6px; margin:-3px; border-radius:50%; background:rgba(255,233,184,.9); box-shadow:0 0 8px #ffc94d; z-index:5; pointer-events:none; }
+  #vignette { position:fixed; inset:0; pointer-events:none; z-index:4; background:radial-gradient(ellipse at center, transparent 52%, rgba(0,0,0,.62) 100%); }
+  #hurt { position:fixed; inset:0; pointer-events:none; z-index:6; background:radial-gradient(ellipse at center, transparent 40%, rgba(200,20,20,.55) 100%); opacity:0; }
+  .overlay { position:fixed; inset:0; z-index:10; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; background:radial-gradient(ellipse at center, rgba(10,8,16,.25), rgba(3,3,8,.88)); cursor:pointer; }
+  .overlay h1 { font-size:64px; letter-spacing:8px; margin:0; color:#ffd98a; text-shadow:0 0 34px rgba(255,150,40,.75), 0 4px 10px #000; }
+  .overlay h2 { font-size:20px; letter-spacing:4px; font-weight:normal; color:#e8d7ae; margin:10px 0 22px; }
+  .overlay p { font-size:16px; line-height:1.75; color:#f3e5c3; margin:4px 0; text-shadow:0 2px 6px #000; }
+  .overlay .go { margin-top:26px; font-size:19px; letter-spacing:2px; color:#0d0a05; background:linear-gradient(180deg,#ffd98a,#e8a83c); padding:12px 34px; border-radius:999px; font-weight:bold; box-shadow:0 0 26px rgba(255,170,50,.55); }
+  #win { display:none; }
+  #stars { font-size:54px; letter-spacing:12px; color:#ffc94d; text-shadow:0 0 26px rgba(255,180,40,.8); }
+  #status { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
 </style>
 </head>
 <body>
-<canvas id="game" aria-label="Lantern Deep: explore a dark maze with a lantern, find the brass key, open the gate and reach the glowing exit before your oil runs out"></canvas>
+<canvas id="game" aria-label="Lantern Deep 3D: first-person maze, find the brass key and escape through the glowing exit before your lantern oil runs out"></canvas>
+<div id="vignette"></div><div id="hurt"></div><div id="cross"></div>
+<div id="hud">
+  <div><div id="title">🏮 LANTERN DEEP</div><div id="subtitle">DEPTH 1 · EMBER DEEP</div></div>
+  <div id="stats">
+    <div><span>TIME</span><b id="st-time">0:00</b></div>
+    <div><span>PAR</span><b id="st-par">1:45</b></div>
+    <div><span>STEPS</span><b id="st-steps">0</b></div>
+    <div><span>GEMS</span><b id="st-gems">0/7</b></div>
+    <div><span>KEY</span><b id="st-key">—</b></div>
+    <div><span>SCORE</span><b id="st-score">0</b></div>
+    <div id="oilwrap"><span>OIL</span><div id="oilbar"><div id="oilfill"></div></div></div>
+  </div>
+</div>
+<div id="side">
+  <h3><span>MAP OF THE DEEP</span><span id="charted">0%</span></h3>
+  <canvas id="minimap" width="384" height="300"></canvas>
+  <div id="objective">🗝 Find the brass key, then reach the EXIT.</div>
+  <div id="legend">◆ gem +100 · 🛢 oil flask +35%<br>👹 wraith touch spills 12% oil<br>🟢 exit portal (locked until key)</div>
+</div>
+<div id="controls"><b>WASD</b> walk · <b>Mouse</b> look (click to capture)<br><b>← →</b> turn · <b>Shift</b> hurry (burns oil) · <b>R</b> restart</div>
+<div id="msg"></div>
+<div class="overlay" id="start">
+  <h1>LANTERN DEEP</h1>
+  <h2>A MAZE THAT REMEMBERS YOUR LIGHT</h2>
+  <p>Descend in first person. Find the <b>brass key</b>, open the glowing <b>EXIT</b>,</p>
+  <p>and escape before your lantern oil dies. Wraiths hunt in the dark.</p>
+  <p><b>WASD</b> walk · <b>Mouse</b> look · <b>Shift</b> hurry · <b>R</b> restart</p>
+  <div class="go">CLICK TO DESCEND</div>
+</div>
+<div class="overlay" id="win">
+  <h1 id="win-title">ESCAPED!</h1>
+  <div id="stars">★★★</div>
+  <p id="win-detail"></p>
+  <div class="go" id="win-go">CLICK FOR THE NEXT DEPTH</div>
+</div>
 <p id="status" role="status" aria-live="polite"></p>
+<script type="importmap">{ "imports": { "three": "./vendor/three.min.js" } }</script>
 <script type="module" src="./src/main.js"></script>
 </body>
 </html>
